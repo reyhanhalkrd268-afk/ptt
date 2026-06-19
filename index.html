@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LosAngeles Dashboard</title>
+    <style>
+        body {
+            background-color: #000000; color: #ffffff; font-family: 'Courier New', Courier, monospace;
+            margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; box-sizing: border-box;
+            overflow-x: hidden;
+        }
+        
+        #fixed-header { 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            width: 100%; max-width: 900px; margin-bottom: 30px; margin-top: 25px;
+        }
+
+        .logo-container {
+            position: relative; display: inline-block; padding: 10px 20px;
+        }
+
+        /* Çizgiler kalktı, neon parlaması hafif ve şık bir kırmızıya çekildi */
+        .dripping-cyber-logo {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-size: 65px; font-weight: 900; color: #ffffff; letter-spacing: 4px;
+            text-transform: none; position: relative; display: block; margin: 0;
+            line-height: 1;
+            text-shadow: 
+                0 0 5px #ff0000, 
+                0 0 15px rgba(255, 0, 0, 0.6);
+        }
+
+        .wrapper-divider { width: 100%; max-width: 850px; text-align: center; }
+        .divider { color: #1a0202; margin: 5px 0; font-size: 14px; letter-spacing: -1px; }
+        .signature { color: #ff0000; font-weight: bold; font-size: 13px; letter-spacing: 2px; text-align: center; text-shadow: 0 0 8px #ff0000; }
+        
+        .terminal-box {
+            background: #050505; border: 2px solid #ff0000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.1); padding: 30px; width: 100%; max-width: 800px; box-sizing: border-box; border-radius: 6px;
+        }
+        
+        #login-screen { text-align: center; margin-top: 10px; border-color: #ff0000; }
+        #login-screen h2 { color: #ff0000; letter-spacing: 3px; font-size: 18px; margin-top: 0; text-shadow: 0 0 10px #ff0000; }
+        .system-pass-box { color: #444; font-size: 13px; margin-bottom: 20px; }
+        .pass-hint { color: #00ff05; font-weight: bold; background: rgba(0, 255, 5, 0.1); padding: 2px 6px; border-radius: 3px; }
+        
+        input[type="text"], input[type="password"] {
+            background-color: #000; border: 1px solid #220000; color: #ffff00; padding: 12px;
+            font-family: inherit; font-size: 15px; outline: none; width: 80%; max-width: 320px; text-align: center; margin-bottom: 20px; border-radius: 4px;
+        }
+        input[type="text"]:focus, input[type="password"]:focus { border-color: #ff0000; box-shadow: 0 0 15px rgba(255, 0, 0, 0.3); }
+        
+        button {
+            background: linear-gradient(to bottom, #ff0000, #550000); border: none; color: #ffffff;
+            padding: 12px 30px; font-family: inherit; cursor: pointer; font-weight: bold; border-radius: 4px; transition: 0.2s;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
+        }
+        button:hover { background: #ffffff; color: #000000; box-shadow: 0 0 20px #ffffff; font-weight: 900; }
+        
+        #main-panel { display: none; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        @media (max-width: 650px) { .menu-grid { grid-template-columns: 1fr; } }
+        
+        .menu-item { background: #020202; border: 1px solid #1a0000; padding: 14px; cursor: pointer; border-radius: 4px; font-size: 14px; transition: 0.2s; }
+        .menu-item:hover { border-color: #ff0000; background: #120202; box-shadow: 0 0 10px rgba(255, 0, 0, 0.15); }
+        .menu-number { color: #ff0000; font-weight: bold; margin-right: 10px; }
+        
+        .form-area { display: none; border-top: 1px dashed #ff0000; padding-top: 20px; margin-bottom: 20px; }
+        .form-area h3 { color: #ff0000; margin-top: 0; font-size: 15px; text-transform: uppercase; text-shadow: 0 0 5px #ff0000; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; color: #ff0000; margin-bottom: 6px; font-size: 13px; font-weight: bold; }
+        .form-group input { width: 100%; text-align: left; max-width: 100%; box-sizing: border-box; }
+        
+        #output-box { display: none; border: 1px solid #ff0000; background-color: #000000; padding: 18px; margin-top: 25px; white-space: pre-wrap; word-break: break-all; max-height: 450px; overflow-y: auto; box-shadow: 0 0 20px rgba(255, 0, 0, 0.1); }
+        .output-header { color: #ff0000; border-bottom: 1px solid #220000; padding-bottom: 8px; margin-bottom: 12px; font-weight: bold; }
+        .status-msg { color: #ffff00; animation: blink 1.2s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="fixed-header">
+        <div class="logo-container">
+            <h1 class="dripping-cyber-logo">LosAngeles</h1>
+        </div>
+    </div>
+
+    <div class="wrapper-divider">
+        <div class="divider">───────────────────────────────────────────────────────────────────────────</div>
+        <div class="signature">SYS-OVERRIDE // INTERFACE-ONLINE</div>
+        <div class="divider">───────────────────────────────────────────────────────────────────────────</div>
+    </div>
+
+    <div id="login-screen" class="terminal-box">
+        <h2>SISTEM YUKLENIYOR...</h2>
+        <div class="system-pass-box">GİRİŞ ANAHTARI: <span class="pass-hint">LosAngelesRL</span></div>
+        <input type="password" id="sys-password" placeholder="•••••••••••••">
+        <br>
+        <button onclick="checkPassword()">YETKİLENDİR</button>
+        <div id="login-error" style="color: #ff0000; margin-top: 15px; display: none; font-weight: bold;">[-] ERİŞİM REDDEDİLDİ: Hatalı Şifre!</div>
+    </div>
+
+    <div id="main-panel" class="terminal-box">
+        <div class="menu-grid">
+            <div class="menu-item" onclick="openForm('form-isim')"><span class="menu-number">[1]</span> İsim Sorgu</div>
+            <div class="menu-item" onclick="openForm('form-tc')"><span class="menu-number">[2]</span> TC Sorgu</div>
+            <div class="menu-item" onclick="openForm('form-tcgsm')"><span class="menu-number">[3]</span> TC -> GSM Sorgu</div>
+            <div class="menu-item" onclick="openForm('form-gsmtc')"><span class="menu-number">[4]</span> GSM -> TC Sorgu</div>
+            <div class="menu-item" onclick="openForm('form-adres')"><span class="menu-number">[5]</span> Adres Sorgu</div>
+            <div class="menu-item" onclick="openForm('form-isyeri')"><span class="menu-number">[6]</span> İşyeri Sorgu</div>
+            <div class="menu-item" onclick="openForm('form-log')"><span class="menu-number">[7]</span> Türkiye Log Sorgu</div>
+            <div class="menu-item" onclick="openForm('form-nitro')"><span class="menu-number">[8]</span> Fake Nitro Oluşturucu</div>
+            <div class="menu-item" onclick="openForm('form-dc')"><span class="menu-number">[9]</span> Discord ID Sorgu</div>
+        </div>
+
+        <div id="form-isim" class="form-area">
+            <h3>İsim Sorgu (Ad, Soyad, İl, İlçe)</h3>
+            <div class="form-group"><label>Adı:</label><input type="text" id="inp-adi"></div>
+            <div class="form-group"><label>Soyadı:</label><input type="text" id="inp-soyadi"></div>
+            <div class="form-group"><label>İl:</label><input type="text" id="inp-il"></div>
+            <div class="form-group"><label>İlçe:</label><input type="text" id="inp-ilce"></div>
+            <button onclick="runIsimSorgu()">Sorguyu Gönder</button>
+        </div>
+
+        <div id="form-tc" class="form-area">
+            <h3>TC Kimlik Sorgu</h3>
+            <div class="form-group"><label>TC Kimlik No:</label><input type="text" id="inp-tc"></div>
+            <button onclick="runProxySorgu('2', document.getElementById('inp-tc').value)">Sorguyu Gönder</button>
+        </div>
+
+        <div id="form-tcgsm" class="form-area">
+            <h3>TC -> GSM Sorgu</h3>
+            <div class="form-group"><label>GSM'i Aranacak TC No:</label><input type="text" id="inp-tcgsm"></div>
+            <button onclick="runProxySorgu('3', document.getElementById('inp-tcgsm').value)">Sorguyu Gönder</button>
+        </div>
+
+        <div id="form-gsmtc" class="form-area">
+            <h3>GSM -> TC Sorgu</h3>
+            <div class="form-group"><label>Telefon Numarası:</label><input type="text" id="inp-gsmtc"></div>
+            <button onclick="runProxySorgu('4', document.getElementById('inp-gsmtc').value)">Sorguyu Gönder</button>
+        </div>
+
+        <div id="form-adres" class="form-area">
+            <h3>Adres Sorgu</h3>
+            <div class="form-group"><label>Adresi Aranacak TC No:</label><input type="text" id="inp-adres"></div>
+            <button onclick="runProxySorgu('5', document.getElementById('inp-adres').value)">Sorguyu Gönder</button>
+        </div>
+
+        <div id="form-isyeri" class="form-area">
+            <h3>İşyeri Sorgu</h3>
+            <div class="form-group"><label>İşyeri Aranacak TC No:</label><input type="text" id="inp-isyeri"></div>
+            <button onclick="runProxySorgu('6', document.getElementById('inp-isyeri').value)">Sorguyu Gönder</button>
+        </div>
+
+        <div id="form-log" class="form-area">
+            <h3>Türkiye Log Sorgu</h3>
+            <div class="form-group"><label>Site Adı:</label><input type="text" id="inp-logsite"></div>
+            <button onclick="runProxySorgu('7', document.getElementById('inp-logsite').value)">Sorguyu Gönder</button>
+        </div>
+
+        <div id="form-nitro" class="form-area">
+            <h3>Fake Nitro Oluşturucu</h3>
+            <div class="form-group"><label>Miktar:</label><input type="text" id="inp-nitromiktar"></div>
+            <button onclick="runProxySorgu('8', document.getElementById('inp-nitromiktar').value)">Oluştur</button>
+        </div>
+
+        <div id="form-dc" class="form-area">
+            <h3>Discord ID Sorgu</h3>
+            <div class="form-group"><label>Discord Kullanıcı ID:</label><input type="text" id="inp-dcid"></div>
+            <button onclick="runProxySorgu('9', document.getElementById('inp-dcid').value, true)">Sorguyu Gönder</button>
+        </div>
+
+        <div id="output-box">
+            <div class="output-header">═ S SORGUNUN DETAYLI SONUÇLARI ═</div>
+            <div id="output-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const LOG_IN_PASSWORD = "LosAngelesRL";
+        const cloudServer = "/api/sorgu";
+
+        function checkPassword() {
+            if(document.getElementById('sys-password').value === LOG_IN_PASSWORD) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-panel').style.display = 'block';
+            } else { document.getElementById('login-error').style.display = 'block'; }
+        }
+
+        function openForm(formId) {
+            document.querySelectorAll('.form-area').forEach(el => el.style.display = 'none');
+            document.getElementById(formId).style.display = 'block';
+            document.getElementById('output-box').style.display = 'none';
+        }
+
+        function printOutput(text, isJson = false) {
+            const box = document.getElementById('output-box'); box.style.display = 'block';
+            const content = box.querySelector('#output-content');
+            if(isJson) {
+                try { content.innerText = JSON.stringify(JSON.parse(text), null, 4); } 
+                catch(e) { content.innerText = text; }
+            } else { content.innerText = text; }
+        }
+
+        async function runProxySorgu(secim, deger, isDiscord = false) {
+            if(!deger.trim()) { printOutput("[-] Lütfen gerekli alanı doldurun."); return; }
+            document.getElementById('output-box').style.display = 'block';
+            document.getElementById('output-content').innerHTML = '<span class="status-msg">[+] Sunucu köprüsü üzerinden güvenli sorgu gönderiliyor...</span>';
+            
+            try {
+                const u = `${cloudServer}?secim=${secim}&deger=${encodeURIComponent(deger.trim())}&is_discord=${isDiscord}`;
+                const response = await fetch(u); const text = await response.text();
+                
+                if(response.status === 404 && isDiscord) { printOutput("[!] Bulamadım Yarram"); }
+                else if(!response.ok || text.toLowerCase().includes("null") || !text.trim()) { printOutput("[-] Kayıt Bulunamadı!"); }
+                else { printOutput(text, true); }
+            } catch(e) { printOutput("[-] Sistem Hatası: Bulut sunucu yanıt vermedi."); }
+        }
+
+        async function runIsimSorgu() {
+            const a = document.getElementById('inp-adi').value.trim();
+            const s = document.getElementById('inp-soyadi').value.trim();
+            const il = document.getElementById('inp-il').value.trim();
+            const ilce = document.getElementById('inp-ilce').value.trim();
+
+            if(!a || !s) { printOutput("[-] Adı ve Soyadı alanları zorunludur."); return; }
+            
+            document.getElementById('output-box').style.display = 'block';
+            document.getElementById('output-content').innerHTML = '<span class="status-msg">[+] Veritabanı sorgulanıyor...</span>';
+            
+            try {
+                const u = `${cloudServer}?secim=1&adi=${encodeURIComponent(a)}&soyadi=${encodeURIComponent(s)}&il=${encodeURIComponent(il)}&ilce=${encodeURIComponent(ilce)}`;
+                const response = await fetch(u); const text = await response.text();
+                if(!response.ok || text.toLowerCase().includes("null") || !text.trim()) { printOutput("[-] Kayıt Bulunamadı!"); }
+                else { printOutput(text, true); }
+            } catch(e) { printOutput("[-] Sistem Hatası: Bulut sunucu yanıt vermedi."); }
+        }
+    </script>
+</body>
+</html>
